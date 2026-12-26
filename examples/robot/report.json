@@ -1,0 +1,164 @@
+{
+  "asset": "scenario:asset_Q8s54mKEC5Y88KwDvDTeHEte",
+  "generator": "model_scenario-gpt6-astra-3d",
+  "tolerance_mm": 0.1,
+  "before": {
+    "sha256": "9e792a3baf1d8e2f5821ae93145af3d565570bdc36c8228cc60ff241c8b25050",
+    "triangles": 68969,
+    "islands": 139,
+    "detached": 5
+  },
+  "after": {
+    "sha256": "a1469b8d7f4869b0994362d0372817b91d51701e252b1b007c6bf899bd34cddd",
+    "triangles": 68969,
+    "islands": 139,
+    "detached": 0
+  },
+  "contacts": [
+    {
+      "from": "Chest | blue status indicator",
+      "to": "Chest | recessed control panel",
+      "islands": [
+        0,
+        1,
+        2
+      ],
+      "distance_mm": 0.846001705146467,
+      "translation_mm": [
+        -0.00010551456700383377,
+        0.00007671445900747642,
+        -0.8460016950883122
+      ],
+      "remaining": 4,
+      "residual_mm": 0
+    },
+    {
+      "from": "R Wrist | recessed cuff",
+      "to": "R Arm | teal forearm gauntlet",
+      "islands": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        130
+      ],
+      "distance_mm": 0.474483811653017,
+      "translation_mm": [
+        -0.1484528332233448,
+        0.44523552531346156,
+        -0.06972783395161122
+      ],
+      "remaining": 3,
+      "residual_mm": 0
+    },
+    {
+      "from": "L Wrist | recessed cuff",
+      "to": "L Arm | teal forearm gauntlet",
+      "islands": [
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        80
+      ],
+      "distance_mm": 0.4740631688321509,
+      "translation_mm": [
+        0.1375711526655915,
+        0.44973515055719837,
+        -0.059568115218924106
+      ],
+      "remaining": 2,
+      "residual_mm": 0.000004068123677170218
+    },
+    {
+      "from": "Face | convex yellow mask",
+      "to": "Head | rounded teal shell",
+      "islands": [
+        17,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        31
+      ],
+      "distance_mm": 0.1489324960996386,
+      "translation_mm": [
+        0.01395148559762624,
+        0.13738953506936546,
+        -0.05577060244888604
+      ],
+      "remaining": 1,
+      "residual_mm": 5.211384846161003e-7
+    },
+    {
+      "from": "Chest | speaker grille",
+      "to": "Chest | recessed control panel",
+      "islands": [
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "distance_mm": 0.11758177639882351,
+      "translation_mm": [
+        5.390414573036573e-7,
+        -0.00000536354036184683,
+        -0.1175817762752579
+      ],
+      "remaining": 0,
+      "residual_mm": 0
+    }
+  ]
+}

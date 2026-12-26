@@ -54,6 +54,7 @@ export class Viewer {
   report?: Report;
   pins: HTMLButtonElement[] = [];
   selected = 0;
+  isolated = false;
   wire = false;
   pick: (i: number) => void = () => {};
   lens = new T.WebGLRenderer({ antialias: true, alpha: true });
@@ -94,6 +95,7 @@ export class Viewer {
     this.controls.addEventListener("start", () => this.active());
     for (const id of views) $(id).onclick = () => this.frame(id);
     $("fit").onclick = () => this.frame();
+    $("back").onclick = () => this.frame("iso");
     $("focus").onclick = () => this.focus();
     $("plus").onclick = () => this.zoom(1.25);
     $("minus").onclick = () => this.zoom(0.8);
@@ -136,7 +138,7 @@ export class Viewer {
     this.camera.near = r * 0.001;
     this.camera.far = r * 40;
     this.resize();
-    if (reset) this.frame("iso");
+    if (reset || this.isolated) this.frame("iso");
     this.mode(this.wire);
   }
 
@@ -156,6 +158,7 @@ export class Viewer {
       return pin;
     });
     $("pins").replaceChildren(...this.pins);
+    if (this.isolated) this.focus();
     this.detail();
     this.request();
   }
@@ -165,7 +168,7 @@ export class Viewer {
     for (const m of this.mesh) m.material.wireframe = wire;
     $("wire").setAttribute("aria-pressed", String(wire));
     $("solid").setAttribute("aria-pressed", String(!wire));
-    this.floor.visible = !wire;
+    this.floor.visible = !wire && !this.isolated;
     this.request();
   }
 
@@ -174,6 +177,12 @@ export class Viewer {
   }
 
   frame(id?: Preset) {
+    this.isolated = false;
+    $("back").hidden = true;
+    $("asset").hidden = false;
+    this.floor.visible = !this.wire;
+    for (const m of this.mesh) m.visible = true;
+    this.renderer.shadowMap.needsUpdate = true;
     const direction = id ? point(presets[id]) : this.camera.position.clone().sub(this.controls.target);
     this.controls.target.copy(this.center);
     this.camera.position.copy(
@@ -200,8 +209,19 @@ export class Viewer {
     if (!gap) return;
     const mid = point(gap.from).lerp(point(gap.to), 0.5);
     const axis = point(gap.from).sub(point(gap.to)).normalize();
-    let dir = point(presets.iso).projectOnPlane(axis);
-    if (dir.lengthSq() < 0.01) dir = point([0, 1, 0]).projectOnPlane(axis);
+    // Avoid occlusion by the rest of the model on a sub-millimetre joint.
+    const ids = new Set([...gap.parts, gap.target]);
+    this.mesh.forEach((m, i) => (m.visible = ids.has(i)));
+    this.isolated = true;
+    $("asset").hidden = true;
+    $("back").hidden = false;
+    this.floor.visible = false;
+    this.renderer.shadowMap.needsUpdate = true;
+    const dir = point(Math.abs(axis.z) > 0.8 ? [1, 0, 0] : [0, 0, 1]).projectOnPlane(axis);
+    const source = this.mesh[gap.source].geometry.boundingBox!;
+    const size = source.getSize(new T.Vector3()).length();
+    const offset = source.getCenter(new T.Vector3()).sub(mid).projectOnPlane(axis);
+    mid.add(offset.clampLength(0, gap.distance * 6));
     this.controls.target.copy(mid);
     this.camera.position.copy(
       dir
@@ -209,7 +229,8 @@ export class Viewer {
         .multiplyScalar(this.radius * 5)
         .add(mid),
     );
-    this.camera.zoom = T.MathUtils.clamp(this.radius / (gap.distance * 2.6), 1.25, 100);
+    const span = Math.max(gap.distance * 3, Math.min(size * 0.62, gap.distance * 18));
+    this.camera.zoom = T.MathUtils.clamp(this.radius / span, 1.25, 100);
     this.controls.update();
     this.camera.updateProjectionMatrix();
     this.active();
@@ -227,10 +248,11 @@ export class Viewer {
     Object.assign(this.camera, {
       left: -height * ratio,
       right: height * ratio,
-      top: height * 0.94,
-      bottom: -height * 1.06,
+      top: height,
+      bottom: -height,
     });
-    this.camera.updateProjectionMatrix();
+    // Keep room for the toolbar in screen pixels at every zoom level.
+    this.camera.setViewOffset(w, h, 0, 0.03 * h, w, h);
     this.request();
   }
 
@@ -240,7 +262,8 @@ export class Viewer {
     requestAnimationFrame(() => {
       this.queued = false;
       if (!this.report) return;
-      this.grid.visible = Math.abs(this.camera.getWorldDirection(new T.Vector3()).y) > 0.04;
+      this.grid.visible =
+        !this.isolated && Math.abs(this.camera.getWorldDirection(new T.Vector3()).y) > 0.04;
       this.renderer.render(this.scene, this.camera);
       this.overlay(this.report.gaps);
     });
@@ -259,7 +282,7 @@ export class Viewer {
         g = gaps[i];
       const [x, y] = project(g.from),
         [u, v] = project(g.to);
-      pin.hidden = x < 0 || x > w || y < 0 || y > h;
+      pin.hidden = (this.isolated && i !== this.selected) || x < 0 || x > w || y < 0 || y > h;
       if (pin.hidden) continue;
       const side = x > w / 2 ? 1 : -1;
       const dx = Math.min(198, w * 0.26);

@@ -12,10 +12,12 @@
     "test": "node --test test/*.test.ts",
     "build": "node scripts/build.mjs",
     "sample": "node scripts/scout.ts",
+    "robot": "node examples/robot/replay.ts",
     "inspect": "node src/cli.ts"
   },
   "dependencies": {
     "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
     "three": "0.188.0",
     "three-mesh-bvh": "0.10.1"
   },

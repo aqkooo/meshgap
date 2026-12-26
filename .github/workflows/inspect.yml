@@ -23,6 +23,10 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
+      - name: Replay the five robot adjustments
+        run: |
+          npm run robot
+          node src/cli.ts coverage/robot/after.glb
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

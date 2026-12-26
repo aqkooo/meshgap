@@ -45,6 +45,10 @@ const $ = (id: string) => document.getElementById(id)!;
 const button = (id: string) => $(id) as HTMLButtonElement;
 const file = $("file") as HTMLInputElement;
 const tolerance = $("tolerance") as HTMLInputElement;
+const example = $("example") as HTMLSelectElement;
+const samples = { scout: "scout.glb", before: "robot-before.glb", after: "robot-after.glb" };
+type Sample = keyof typeof samples;
+let sample: Sample | "" = "";
 type State = { bytes: Uint8Array; parts: Part[]; report: Report };
 let state: State | undefined;
 let name = "scout.glb";
@@ -70,6 +74,7 @@ function notice(message: string, duration = 0) {
 }
 
 function controls() {
+  example.disabled = busy;
   for (const id of ["open", "reset"]) button(id).disabled = busy;
   for (const id of ["undo", "export", "snap", "json"]) button(id).disabled = busy || !state;
   button("undo").disabled ||= !history.length;
@@ -116,7 +121,7 @@ function show(next: State, reset: boolean) {
 }
 
 type Action = "load" | "snap" | "undo" | "tolerance";
-function run(bytes: Uint8Array, action: Action, filename = name) {
+function run(bytes: Uint8Array, action: Action, filename = name, selected: Sample | "" = "") {
   if (busy) return;
   busy = true;
   controls();
@@ -124,6 +129,7 @@ function run(bytes: Uint8Array, action: Action, filename = name) {
   notice(action === "snap" ? "Moving and rechecking…" : "Measuring surfaces…");
   const finish = (error?: string) => {
     busy = false;
+    example.value = sample;
     controls();
     if (error && !state) $("summary").textContent = "Could not inspect this file";
     if (error) tolerance.value = String((state?.report.tolerance ?? 0.0001) * 1000);
@@ -132,7 +138,15 @@ function run(bytes: Uint8Array, action: Action, filename = name) {
   worker.onerror = () => finish("Inspection failed. Reload the page and try a smaller file.");
   worker.onmessage = ({ data }) => {
     if (data.error) return finish(data.error);
-    if (action === "load") history.length = 0;
+    if (action === "load") {
+      history.length = 0;
+      sample = selected;
+      const address = new URL(location.href);
+      if (sample && sample !== "scout") address.searchParams.set("sample", sample);
+      else address.searchParams.delete("sample");
+      window.history.replaceState(null, "", address);
+      $("credit").hidden = !sample || sample === "scout";
+    }
     if (action === "undo") history.pop();
     if (action === "snap" && state) {
       history.push(state.bytes);
@@ -178,17 +192,29 @@ async function openFile(f?: File) {
     notice("Could not read file", 5000);
   }
 }
-async function demo() {
-  tolerance.value = "0.1";
+async function demo(key: Sample) {
+  if (busy) return;
+  busy = true;
+  controls();
+  example.value = key;
+  const filename = samples[key];
+  notice("Loading " + filename + "…");
   try {
-    const response = await fetch("./scout.glb");
+    const response = await fetch("./" + filename);
     if (!response.ok) throw new Error();
-    run(new Uint8Array(await response.arrayBuffer()), "load", "scout.glb");
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    tolerance.value = "0.1";
+    busy = false;
+    run(bytes, "load", filename, key);
   } catch {
+    busy = false;
+    controls();
+    example.value = sample;
     notice("Sample unavailable. Open a local GLB or reload.", 6500);
   }
 }
-$("reset").onclick = demo;
+example.onchange = () => demo(example.value as Sample);
+$("reset").onclick = () => demo(sample || "scout");
 $("snap").onclick = () => state && run(state.bytes, "snap");
 $("undo").onclick = () => run(history[history.length - 1], "undo");
 $("help").onclick = () => document.querySelector("dialog")!.showModal();
@@ -219,4 +245,5 @@ window.ondrop = (e) => {
 };
 $("export").setAttribute("aria-label", "Export GLB");
 controls();
-demo();
+const requested = new URL(location.href).searchParams.get("sample");
+demo(requested === "before" || requested === "after" ? requested : "scout");

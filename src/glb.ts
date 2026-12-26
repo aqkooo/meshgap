@@ -1,16 +1,22 @@
 import { WebIO, type Node, type Primitive } from "@gltf-transform/core";
+import { KHRMaterialsClearcoat, KHRMaterialsEmissiveStrength } from "@gltf-transform/extensions";
 import { Matrix3, Matrix4, Vector3 } from "three";
 import { inspect, split, type Part } from "./geometry.ts";
 
-const io = new WebIO();
+const materials = [KHRMaterialsClearcoat, KHRMaterialsEmissiveStrength];
+const supported = new Set<string>(materials.map((extension) => extension.EXTENSION_NAME));
+const io = new WebIO().registerExtensions(materials);
 type Source = { node: Node; primitive: Primitive; ordinal: number; vertices: number[] };
 
 export async function load(bytes: Uint8Array, tolerance?: number) {
   const data = await io.binaryToJSON(bytes);
   const { json } = data;
-  if (json.animations?.length || json.skins?.length || json.extensionsUsed?.length) {
-    throw new Error("Use a static GLB without skins, animations or glTF extensions.");
+  if (json.animations?.length || json.skins?.length) {
+    throw new Error("Use a static GLB without skins or animations.");
   }
+  const extensions = [...(json.extensionsUsed ?? []), ...(json.extensionsRequired ?? [])];
+  const unsupported = extensions.find((name) => !supported.has(name));
+  if (unsupported) throw new Error("Unsupported glTF extension: " + unsupported);
   const doc = await io.readJSON(data);
   const root = doc.getRoot();
   const scene = root.getDefaultScene() ?? root.listScenes()[0];

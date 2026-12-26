@@ -10,6 +10,14 @@ Select **Antenna**, then **Focus**. The two dots mark the closest points. **Snap
 
 You can also drop your own file. The browser runs the analysis in a Web Worker. The GLB stays on your device.
 
+## A real image-to-3D example
+
+This [AI-generated toy robot by Scenario](https://huggingface.co/datasets/scenario-labs/3d-collection) had five detached groups. Its blue indicator sat **0.846 mm** above the panel. Meshgap closed the five gaps while keeping all 68,969 triangles. The [case study](examples/robot/) includes the original file, adjusted copy, numeric report and replay script.
+
+**[Before](https://aqkooo.github.io/meshgap/?sample=before)** · **[After](https://aqkooo.github.io/meshgap/?sample=after)** · [Model and render license](https://creativecommons.org/licenses/by/4.0/)
+
+[![Before and after the five translations. The lower row shows the indicator in profile.](examples/robot/comparison.png)](examples/robot/)
+
 ## Check a model from a terminal
 
 With Node.js 24 or newer, run
@@ -46,7 +54,7 @@ The [geometry tests](test/geometry.test.ts) cover overlapping boxes, edge-to-edg
 
 ## Scope
 
-Use static, self-contained GLB files with triangle geometry. The inspector reads the default scene or the first scene. It rejects extensions, animations, skins and morph targets. Limits are 500,000 triangles and 1,024 islands. The viewer uses material base colors and omits texture maps.
+Use static, self-contained GLB files with triangle geometry. The inspector reads the default scene or the first scene. It supports the material extensions `KHR_materials_clearcoat` and `KHR_materials_emissive_strength` on import and export. Other extensions, animations, skins and morph targets are rejected. Limits are 500,000 triangles and 1,024 islands. The preview uses base colors without texture maps or extension effects.
 
 Intended clearances, fully enclosed shells and separate props can appear in the findings. Snapping translates surfaces. It does not weld vertices, check collisions or infer where a joint belongs. Inspect the result before using it. Floating-point precision matters for very small gaps and models far from the origin.
 

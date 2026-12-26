@@ -184,6 +184,12 @@ main {
   gap: 8px;
   font-weight: 600;
 }
+#back {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  background: white;
+}
 #filename {
   max-width: 42vw;
   text-overflow: ellipsis;
@@ -313,6 +319,21 @@ aside {
   overflow-y: auto;
   flex: 1;
 }
+@media (min-width: 761px) {
+  aside:has(#list button:nth-child(3)) {
+    overflow-y: auto;
+  }
+  aside:has(#list button:nth-child(3)) .scroll {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+  aside:has(#list button:nth-child(3)) .section {
+    padding-block: 14px;
+  }
+  aside:has(#list button:nth-child(3)) #lens {
+    height: 120px;
+  }
+}
 .section,
 #options {
   padding: 22px 24px;
@@ -345,6 +366,34 @@ h3 {
   font-weight: 620;
   letter-spacing: -0.3px;
 }
+#samples {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 13px;
+}
+#example {
+  font:
+    500 14px Plex,
+    system-ui,
+    sans-serif;
+  background: white;
+  border: 1px solid #d4d9de;
+  border-radius: 6px;
+  padding: 6px 9px;
+  color: var(--text);
+  cursor: pointer;
+}
+#credit {
+  justify-content: flex-start;
+  font:
+    450 12px Plex,
+    system-ui,
+    sans-serif;
+  color: var(--muted);
+  margin: -2px 0 12px;
+}
 #summary {
   font-size: 14px;
   color: var(--muted);
@@ -365,7 +414,7 @@ h3 {
 #list {
   display: grid;
   gap: 8px;
-  max-height: 240px;
+  max-height: 260px;
   overflow-y: auto;
 }
 #list:not(:empty) {
@@ -373,13 +422,19 @@ h3 {
 }
 #list button {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   justify-items: start;
   height: 52px;
   gap: 11px;
   padding: 0 12px;
   min-width: 0;
   text-align: left;
+}
+#list:has(button:nth-child(4)) button {
+  height: 40px;
+  font-size: 13px;
+  padding: 0 8px;
+  gap: 8px;
 }
 #list button > span:nth-child(2) {
   max-width: 100%;

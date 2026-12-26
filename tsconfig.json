@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src", "test", "web", "scripts/*.ts"]
+  "include": ["src", "test", "web", "scripts/*.ts", "examples/robot/*.ts"]
 }
