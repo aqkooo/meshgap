@@ -1,0 +1,31 @@
+{
+  "name": "meshgap",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Inspect disconnected surfaces in static GLB models and measure the gaps between them.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "build": "node scripts/build.mjs",
+    "sample": "node scripts/scout.ts",
+    "inspect": "node src/cli.ts"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "three": "0.188.0",
+    "three-mesh-bvh": "0.10.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/ibm-plex-sans": "6.0.0",
+    "@fontsource-variable/jetbrains-mono": "6.0.0",
+    "@types/node": "24.19.5",
+    "@types/three": "0.188.0",
+    "esbuild": "0.28.2",
+    "lucide": "1.96.0",
+    "typescript": "7.1.2"
+  }
+}

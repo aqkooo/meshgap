@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Find disconnected surfaces in a GLB, inspect the closest triangles, and move a detached group into contact. Runs locally in your browser."
+    />
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <title>Meshgap · GLB inspector</title>
+  </head>
+  <body>
+    <header>
+      <h1><img src="./mark.svg" alt="" />Meshgap</h1>
+      <button id="open"><i data-icon="FolderOpen"></i>Open GLB</button>
+      <input id="file" type="file" accept=".glb" hidden />
+      <span class="spacer"></span>
+      <a id="github" href="https://github.com/aqkooo/meshgap" target="_blank" rel="noopener"
+        >GitHub <i data-icon="ArrowUpRight"></i
+      ></a>
+      <button id="help" class="plain" title="How it works" aria-label="How it works">
+        <i data-icon="CircleHelp"></i>
+      </button>
+      <button id="export" class="dark" disabled>
+        <i data-icon="Download"></i><span>Export GLB</span>
+      </button>
+    </header>
+    <main>
+      <section id="stage" aria-label="3D model viewer">
+        <canvas id="view" aria-label="Orbit with drag, zoom with scroll, pan with right drag"></canvas>
+        <svg id="leaders" aria-hidden="true"></svg>
+        <div id="pins"></div>
+        <div id="asset">
+          <strong><i data-icon="Box"></i><span id="filename">scout.glb</span></strong>
+          <span id="stats"></span>
+        </div>
+        <div id="modes" class="toolbar">
+          <button id="solid" title="Shaded" aria-label="Shaded" aria-pressed="true">
+            <i data-icon="Box"></i>
+          </button>
+          <button id="wire" title="Wireframe" aria-label="Wireframe" aria-pressed="false">
+            <i data-icon="Waypoints"></i>
+          </button>
+        </div>
+        <div id="navigation" class="toolbar">
+          <button id="minus" title="Zoom out" aria-label="Zoom out"><i data-icon="Minus"></i></button>
+          <button id="fit" title="Fit model" aria-label="Fit model"><i data-icon="Scan"></i></button>
+          <button id="plus" title="Zoom in" aria-label="Zoom in"><i data-icon="Plus"></i></button>
+          <span></span>
+          <button id="iso" aria-pressed="true">3D</button><button id="front">Front</button
+          ><button id="side">Side</button><button id="top">Top</button>
+        </div>
+        <svg id="axes" viewBox="-40 -40 80 80" aria-hidden="true"></svg>
+        <div id="notice" role="status"></div>
+        <div id="droptarget" hidden>Drop a .glb to inspect</div>
+      </section>
+      <aside>
+        <div class="scroll">
+          <section class="section">
+            <div class="title">
+              <h2>Inspection</h2>
+              <button class="plain" id="reset" title="Reload sample">
+                <i data-icon="RotateCcw"></i>Reset demo
+              </button>
+            </div>
+            <p id="summary" aria-live="polite">Analysing surfaces…</p>
+            <div id="list"></div>
+          </section>
+          <section class="section" id="detail" hidden>
+            <div class="title">
+              <h3>Gap detail</h3>
+              <button class="plain" id="focus"><i data-icon="Focus"></i>Focus</button>
+            </div>
+            <div id="lens"><canvas id="closeup"></canvas><span id="distance"></span></div>
+            <dl>
+              <dt>Move</dt>
+              <dd id="source"></dd>
+              <dt>To</dt>
+              <dd id="target"></dd>
+            </dl>
+            <button class="primary" id="snap"><i data-icon="Magnet"></i>Snap to contact</button>
+            <p class="note">
+              Moves the entire group to the nearest surface. Check alignment before exporting.
+            </p>
+          </section>
+          <section id="clean" class="section" hidden>
+            <i data-icon="CircleCheck"></i>
+            <h3>One connected group</h3>
+            <p>Every surface connects to the main group within the current tolerance.</p>
+          </section>
+        </div>
+        <div id="options">
+          <label for="tolerance">Contact tolerance</label>
+          <div class="number">
+            <input type="number" id="tolerance" min="0" step="any" value="0.1" /> mm
+          </div>
+          <div class="row">
+            <button id="undo" disabled><i data-icon="Undo2"></i>Undo</button>
+            <button id="json" disabled><i data-icon="FileJson"></i>Report</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <dialog>
+      <form method="dialog">
+        <button class="plain" aria-label="Close"><i data-icon="X"></i></button>
+      </form>
+      <h2>How Meshgap works</h2>
+      <p>
+        Drop a static GLB onto the viewer. Files stay in this tab. Drag to orbit, right-drag to pan and
+        scroll to zoom.
+      </p>
+      <p>
+        Triangles sharing a vertex form an island. Meshgap measures surface distances and groups islands
+        that touch within your tolerance. The group with the most surface area is the anchor.
+      </p>
+      <p>
+        Pick a numbered marker to inspect the closest pair of surfaces. Snapping translates the whole
+        selected group. It does not weld vertices, infer design intent or check for collisions.
+      </p>
+      <p>
+        Use an uncompressed GLB without animation, skins, morphs or extensions. The preview shows base
+        colors without textures. The limit is 500,000 triangles and 1,024 islands.
+      </p>
+      <a href="https://github.com/aqkooo/meshgap" target="_blank" rel="noopener">Source on GitHub ↗</a>
+      <a href="./licenses.txt" target="_blank" rel="noopener">Licenses</a>
+    </dialog>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
